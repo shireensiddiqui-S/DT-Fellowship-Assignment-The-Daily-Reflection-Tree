@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Reflection</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=DM+Mono:wght@300;400&display=swap');
+
+:root {
+  --bg: #0c0c0f;
+  --surface: #13131a;
+  --surface2: #1c1c28;
+  --border: #2a2a3d;
+  --text: #e8e6e3;
+  --text-dim: #8a8799;
+  --accent: #c4a882;
+  --accent2: #7b6ea8;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 300;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(123,110,168,0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 80% 90%, rgba(196,168,130,0.07) 0%, transparent 60%);
+  pointer-events: none;
+}
+.wrap { position:relative; z-index:1; width:100%; max-width:640px; }
+.hdr {
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:40px; opacity:0.5;
+}
+.dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+.hdr-txt {
+  font-family:'DM Mono',monospace; font-size:11px;
+  letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim);
+}
+.pips { display:flex; gap:6px; margin-left:auto; }
+.pip {
+  width:22px; height:2px; background:var(--border);
+  border-radius:2px; transition:background 0.4s;
+}
+.pip.active { background:var(--accent); }
+.pip.done { background:var(--accent2); }
+.prog-wrap { width:100%; height:2px; background:var(--border); margin-bottom:32px; border-radius:2px; overflow:hidden; }
+.prog { height:100%; background:var(--accent2); border-radius:2px; transition:width 0.5s; }
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:2px; padding:48px;
+  min-height:320px; display:flex; flex-direction:column; gap:28px;
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.card { animation: fadeUp 0.45s ease both; }
+.badge {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--text-dim); display:flex; align-items:center; gap:8px;
+}
+.badge::before { content:''; width:16px; height:1px; background:var(--border); }
+.qtext { font-size:21px; line-height:1.6; font-weight:300; }
+.opts { display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+.opt {
+  background:transparent; border:1px solid var(--border);
+  border-radius:2px; padding:15px 20px;
+  color:var(--text-dim); font-family:'Fraunces',Georgia,serif;
+  font-size:15px; font-weight:300; line-height:1.45;
+  text-align:left; cursor:pointer; transition:all 0.2s;
+}
+.opt:hover { border-color:var(--accent2); color:var(--text); background:rgba(123,110,168,0.06); }
+.opt.sel { border-color:var(--accent); color:var(--text); background:rgba(196,168,130,0.06); }
+.ltr { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-dim); margin-right:12px; }
+.rtext {
+  font-size:17px; line-height:1.8; color:var(--text-dim);
+  border-left:2px solid var(--accent2); padding-left:24px; font-style:italic;
+}
+.btn {
+  align-self:flex-start; background:transparent;
+  border:1px solid var(--accent); border-radius:2px;
+  padding:11px 28px; color:var(--accent);
+  font-family:'DM Mono',monospace; font-size:12px;
+  letter-spacing:0.1em; text-transform:uppercase;
+  cursor:pointer; transition:all 0.2s; margin-top:auto;
+}
+.btn:hover { background:var(--accent); color:var(--bg); }
+.sum-grid { display:flex; flex-direction:column; gap:16px; }
+.sum-row { background:var(--surface2); border:1px solid var(--border); border-radius:2px; padding:18px 22px; }
+.sum-lbl { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent2); margin-bottom:7px; }
+.sum-val { font-size:15px; line-height:1.6; color:var(--text-dim); }
+.sum-close { font-size:17px; line-height:1.65; color:var(--text-dim); font-style:italic; }
+.big { font-size:20px; line-height:1.7; white-space:pre-line; }
+.big-dim { font-size:19px; line-height:1.7; color:var(--text-dim); font-style:italic; white-space:pre-line; }
+.tag { font-family:'DM Mono',monospace; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); }
+.time { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-dim); opacity:0.35; text-align:right; margin-top:20px; }
+@media(max-width:600px){ .card{padding:28px 20px;} .qtext{font-size:18px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="dot"></div>
+    <div class="hdr-txt">Daily Reflection</div>
+    <div class="pips">
+      <div class="pip" id="p1"></div>
+      <div class="pip" id="p2"></div>
+      <div class="pip" id="p3"></div>
+    </div>
+  </div>
+  <div class="prog-wrap"><div class="prog" id="prog" style="width:0%"></div></div>
+  <div class="card" id="card"></div>
+  <div class="time" id="clock"></div>
+</div>
+
+<script>
+var TREE = {
+  START: {
+    id:"START", type:"start",
+    text:"Good evening.\n\nAnother day done. Before you close it out, give it three minutes of honest attention.\n\nThis is not a performance review. No one sees this but you."
+  },
+  A0_OPEN: {
+    id:"A0_OPEN", type:"question",
+    text:"In one word, how would you describe today?",
+    opts:["Productive","Tough","Mixed","Draining","Surprising"],
+    sigs:{}
+  },
+  A0_D1: {
+    id:"A0_D1", type:"decision",
+    routes:[
+      {cond:"answer=Productive|Surprising", to:"A1_HIGH"},
+      {cond:"answer=Tough|Draining|Mixed", to:"A1_LOW"}
+    ]
+  },
+  A1_HIGH: {
+    id:"A1_HIGH", type:"question", axis:1,
+    text:"You said \"{A0_OPEN}\". When something went your way today, what made it happen?",
+    opts:[
+      "I prepared for it or pushed for it",
+      "The situation just lined up well",
+      "I adjusted when the first plan did not work",
+      "Someone else carried it, I was along for the ride"
+    ],
+    sigs:{0:"a1i",1:"a1e",2:"a1i",3:"a1e"}
+  },
+  A1_LOW: {
+    id:"A1_LOW", type:"question", axis:1,
+    text:"You said \"{A0_OPEN}\". When things got hard today, what was your first instinct?",
+    opts:[
+      "Figure out what I could actually do something about",
+      "Wait for the situation to change or someone to step in",
+      "Push through alone even if it was not working",
+      "Feel stuck and frustrated at what I could not control"
+    ],
+    sigs:{0:"a1i",1:"a1e",2:"a1i",3:"a1e"}
+  },
+  A1_D2H: {
+    id:"A1_D2H", type:"decision",
+    routes:[{cond:"sig=a1i",to:"A1_QI"},{cond:"sig=a1e",to:"A1_QE"}]
+  },
+  A1_D2L: {
+    id:"A1_D2L", type:"decision",
+    routes:[{cond:"sig=a1i",to:"A1_QI"},{cond:"sig=a1e",to:"A1_QE"}]
+  },
+  A1_QI: {
+    id:"A1_QI", type:"question", axis:1,
+    text:"Think about a moment today when things were not going to plan. What did you actually do?",
+    opts:[
+      "Changed my approach mid-stream",
+      "Asked for help or input",
+      "Let the bad moment pass and refocused",
+      "Not sure I handled it well, but I made a call"
+    ],
+    sigs:{0:"a1i",1:"a1i",2:"a1i",3:"a1i"}
+  },
+  A1_QE: {
+    id:"A1_QE", type:"question", axis:1,
+    text:"Somewhere in today there was a moment you made a call. What was it closest to?",
+    opts:[
+      "I chose to stay calm when I could have escalated",
+      "I chose to finish something even when I did not want to",
+      "I chose who to talk to, or not talk to",
+      "Honestly, I am not sure I noticed my own choices today"
+    ],
+    sigs:{0:"a1i",1:"a1i",2:"a1i",3:"a1e"}
+  },
+  A1_D3I: {
+    id:"A1_D3I", type:"decision",
+    routes:[{cond:"dom=a1=internal",to:"A1_RINT"},{cond:"dom=a1=external",to:"A1_REXT"}]
+  },
+  A1_D3E: {
+    id:"A1_D3E", type:"decision",
+    routes:[{cond:"dom=a1=internal",to:"A1_RINT"},{cond:"dom=a1=external",to:"A1_REXT"}]
+  },
+  A1_RINT: {
+    id:"A1_RINT", type:"reflection", axis:1,
+    text:"You stayed in the driver's seat today, even when the road was rough.\n\nThat is not the same as everything going right. It just means you kept your hand on the wheel. The situations that felt like they happened to you? You were inside them, making calls.\n\nThat is agency. It does not announce itself, but it was there.",
+    next:"BR12"
+  },
+  A1_REXT: {
+    id:"A1_REXT", type:"reflection", axis:1,
+    text:"Hard days pull attention outward, to what others did, what did not cooperate, what went sideways.\n\nThat is honest. But here is what is also true: even on a day when you felt carried by circumstance, you made choices. Small ones maybe. What to say. When to push. Whether to show up.\n\nThose count. You just might not have been watching for them.",
+    next:"BR12B"
+  },
+  BR12: {
+    id:"BR12", type:"bridge",
+    text:"Now let us shift from how you navigated today, to what you gave.",
+    to:"A2_OPEN"
+  },
+  BR12B: {
+    id:"BR12B", type:"bridge",
+    text:"Now let us shift from how you moved through today, to what you put into it.",
+    to:"A2_OPEN"
+  },
+  A2_OPEN: {
+    id:"A2_OPEN", type:"question", axis:2,
+    text:"Think about one interaction you had today. Which of these comes closest?",
+    opts:[
+      "I helped someone with something that was not formally my job",
+      "I felt my effort was not noticed or appreciated",
+      "I did something extra without being asked or thanked",
+      "I felt frustrated that someone else was not doing their part"
+    ],
+    sigs:{0:"a2c",1:"a2n",2:"a2c",3:"a2n"}
+  },
+  A2_D1: {
+    id:"A2_D1", type:"decision",
+    routes:[{cond:"sig=a2c",to:"A2_QC"},{cond:"sig=a2n",to:"A2_QN"}]
+  },
+  A2_QC: {
+    id:"A2_QC", type:"question", axis:2,
+    text:"When you helped or gave something today, what was your honest motivation?",
+    opts:[
+      "I just saw a need and filled it",
+      "I wanted to, it felt good to contribute",
+      "I hoped it would be noticed, even if I did not say that",
+      "I was not sure if it was my place, but I did it anyway"
+    ],
+    sigs:{0:"a2c",1:"a2c",2:"a2n",3:"a2c"}
+  },
+  A2_QN: {
+    id:"A2_QN", type:"question", axis:2,
+    text:"When you felt the gap between what you gave and what came back, what is under that?",
+    opts:[
+      "I genuinely gave a lot today and it went unacknowledged",
+      "I think I measure my value by others' reactions too much",
+      "Someone really did drop the ball and it affected everyone",
+      "I am not sure, I just felt like things were not fair"
+    ],
+    sigs:{0:"a2c",1:"a2n",2:"a2c",3:"a2n"}
+  },
+  A2_D2C: {
+    id:"A2_D2C", type:"decision",
+    routes:[{cond:"dom=a2=contrib",to:"A2_RC"},{cond:"dom=a2=entitle",to:"A2_RM"}]
+  },
+  A2_D2N: {
+    id:"A2_D2N", type:"decision",
+    routes:[{cond:"dom=a2=contrib",to:"A2_RM"},{cond:"dom=a2=entitle",to:"A2_RN"}]
+  },
+  A2_RC: {
+    id:"A2_RC", type:"reflection", axis:2,
+    text:"You gave today without holding the ledger open.\n\nThat is harder than it sounds. Most of us keep a running tab, even unconsciously, of what we put in versus what comes back. When you give without waiting for the return, something shifts. The work becomes less transactional. So do you.",
+    next:"BR23"
+  },
+  A2_RM: {
+    id:"A2_RM", type:"reflection", axis:2,
+    text:"Today had both, some real giving, and some of the quiet scorekeeping that creeps in when energy runs low.\n\nThat is honest. Contribution and entitlement are not opposites you live on one side of. They are pulls you feel in the same hour. Noticing when you shift is the whole game.",
+    next:"BR23B"
+  },
+  A2_RN: {
+    id:"A2_RN", type:"reflection", axis:2,
+    text:"A lot of today's friction might be coming from a gap between what you put in and what came back.\n\nThat is worth examining, but not as a bill to be paid. The question is not 'do I deserve more?' The question is: am I giving because I want to, or to earn something? The second kind of giving has a shelf life. The first kind does not.",
+    next:"BR23C"
+  },
+  BR23: {
+    id:"BR23", type:"bridge",
+    text:"One more lens. Let us zoom out beyond today's tasks, to see who else was in the frame.",
+    to:"A3_OPEN"
+  },
+  BR23B: {
+    id:"BR23B", type:"bridge",
+    text:"One more lens. Let us zoom out from what you gave or did not give, to who you were giving for.",
+    to:"A3_OPEN"
+  },
+  BR23C: {
+    id:"BR23C", type:"bridge",
+    text:"One more lens. Let us shift from what you received, to who else showed up in your thinking today.",
+    to:"A3_OPEN"
+  },
+  A3_OPEN: {
+    id:"A3_OPEN", type:"question", axis:3,
+    text:"When you think about today's most significant moment, who came to mind?",
+    opts:[
+      "Just me, it was my problem, my win, my load",
+      "My team, we were in it together",
+      "A specific person who was struggling or needed something",
+      "The people our work is ultimately for, customers, users, the wider purpose"
+    ],
+    sigs:{0:"a3s",1:"a3a",2:"a3a",3:"a3a"}
+  },
+  A3_D1: {
+    id:"A3_D1", type:"decision",
+    routes:[{cond:"sig=a3s",to:"A3_QS"},{cond:"sig=a3a",to:"A3_QA"}]
+  },
+  A3_QS: {
+    id:"A3_QS", type:"question", axis:3,
+    text:"When your focus was mostly on your own situation today, was that:",
+    opts:[
+      "Necessary, the work required it and I had no bandwidth left",
+      "A choice, I could have looked up more but did not",
+      "Uncomfortable, I noticed I was in my own head and it bothered me",
+      "Just how today went, not good or bad, just solo mode"
+    ],
+    sigs:{0:"a3s",1:"a3s",2:"a3a",3:"a3s"}
+  },
+  A3_QA: {
+    id:"A3_QA", type:"question", axis:3,
+    text:"When you think about the person or people in your mind today, what was your relationship to their situation?",
+    opts:[
+      "I felt responsible for helping or protecting them",
+      "I was curious about how they were experiencing things",
+      "I felt moved by what they were dealing with",
+      "I just needed to understand their position to do my job well"
+    ],
+    sigs:{0:"a3a",1:"a3a",2:"a3a",3:"a3s"}
+  },
+  A3_D2S: {
+    id:"A3_D2S", type:"decision",
+    routes:[{cond:"dom=a3=self",to:"A3_RS"},{cond:"dom=a3=other",to:"A3_RA"}]
+  },
+  A3_D2A: {
+    id:"A3_D2A", type:"decision",
+    routes:[{cond:"dom=a3=self",to:"A3_RS"},{cond:"dom=a3=other",to:"A3_RA"}]
+  },
+  A3_RS: {
+    id:"A3_RS", type:"reflection", axis:3,
+    text:"A lot of today lived inside your own frame, your tasks, your stress, your goals.\n\nThat is not wrong. Sometimes survival mode is just survival mode. But there is a cost to staying in that frame for too long: the work starts to feel heavier when it is only about you. Meaning is lighter when it is shared.\n\nTomorrow, notice one person in the room. Not to fix anything. Just to see them.",
+    next:"SUMMARY"
+  },
+  A3_RA: {
+    id:"A3_RA", type:"reflection", axis:3,
+    text:"You moved beyond your own frame today. You held someone else in mind, or the larger purpose behind the work.\n\nThat is not a small thing. Perspective-taking is cognitively expensive. Most people skip it. You did not.\n\nThat kind of awareness tends to make the work feel less lonely, even when it is hard.",
+    next:"SUMMARY"
+  },
+  SUMMARY: {
+    id:"SUMMARY", type:"summary",
+    tmpl:{
+      a1:{i:"You stayed in your own lane of control, responding to what you could, not just reacting to what you could not.",e:"Today's friction pulled your attention outward. That happens. The question for tomorrow: where was your smallest choice?"},
+      a2:{c:"You gave something today and not because you were keeping score. That is the better kind of giving.",n:"Some of today was measured against what came back. Noticing that gap is the first step to closing it."},
+      a3:{a:"Your frame was wider than just yourself. Other people were in your thinking, which changes the weight of the work.",s:"Your frame was mostly your own today. Sometimes that is the only option. But there is more meaning available when you look up."}
+    }
+  },
+  END: {
+    id:"END", type:"end",
+    text:"That is it for tonight.\n\nGet some rest. See you tomorrow."
+  }
+};
+
+// children map for navigation
+var CHILDREN = {};
+(function() {
+  var parentMap = {
+    A0_OPEN:"START", A0_D1:"A0_OPEN",
+    A1_HIGH:"A0_D1", A1_LOW:"A0_D1",
+    A1_D2H:"A1_HIGH", A1_D2L:"A1_LOW",
+    A1_QI:"A1_D2H", A1_QE:"A1_D2L",
+    A1_D3I:"A1_QI", A1_D3E:"A1_QE",
+    A1_RINT:"A1_D3I", A1_REXT:"A1_D3E",
+    BR12:"A1_RINT", BR12B:"A1_REXT",
+    A2_OPEN:null,
+    A2_D1:"A2_OPEN", A2_QC:"A2_D1", A2_QN:"A2_D1",
+    A2_D2C:"A2_QC", A2_D2N:"A2_QN",
+    A2_RC:"A2_D2C", A2_RM:"A2_D2C",
+    A2_RN:"A2_D2N",
+    BR23:"A2_RC", BR23B:"A2_RM", BR23C:"A2_RN",
+    A3_OPEN:null,
+    A3_D1:"A3_OPEN", A3_QS:"A3_D1", A3_QA:"A3_D1",
+    A3_D2S:"A3_QS", A3_D2A:"A3_QA",
+    A3_RS:"A3_D2S", A3_RA:"A3_D2A",
+    SUMMARY:null, END:"SUMMARY"
+  };
+  for(var id in parentMap) {
+    var pid = parentMap[id];
+    if(pid) {
+      if(!CHILDREN[pid]) CHILDREN[pid] = [];
+      CHILDREN[pid].push(id);
+    }
+  }
+})();
+
+// State
+var S = {
+  cur: "START",
+  ans: {},
+  sig: { a1i:0, a1e:0, a2c:0, a2n:0, a3a:0, a3s:0 },
+  lastSig: null,
+  step: 0,
+  total: 20,
+  hist: []
+};
+
+function dom1() { return S.sig.a1i >= S.sig.a1e ? "internal" : "external"; }
+function dom2() { return S.sig.a2c >= S.sig.a2n ? "contrib" : "entitle"; }
+function dom3() { return S.sig.a3a >= S.sig.a3s ? "other" : "self"; }
+
+function addSig(s) { if(s && S.sig[s] !== undefined) { S.sig[s]++; S.lastSig = s; } }
+
+function interp(txt) {
+  return txt.replace(/\{(\w+)\}/g, function(_,k){ return S.ans[k]||("("+k+")"); });
+}
+
+function nextChild(id) {
+  var ch = CHILDREN[id];
+  return ch && ch.length > 0 ? ch[0] : null;
+}
+
+function resolveDecision(node) {
+  for(var i=0; i<node.routes.length; i++) {
+    var r = node.routes[i], c = r.cond;
+    if(c.indexOf("answer=") === 0) {
+      var vals = c.slice(7).split("|");
+      var lastQ = lastQuestion();
+      if(lastQ && vals.indexOf(S.ans[lastQ]) !== -1) return r.to;
+    } else if(c.indexOf("sig=") === 0) {
+      if(S.lastSig === c.slice(4)) return r.to;
+    } else if(c.indexOf("dom=") === 0) {
+      var parts = c.slice(4).split("=");
+      var ax = parts[0], pole = parts[1];
+      if(ax==="a1" && dom1()===pole) return r.to;
+      if(ax==="a2" && dom2()===pole) return r.to;
+      if(ax==="a3" && dom3()===pole) return r.to;
+    }
+  }
+  return node.routes[node.routes.length-1].to;
+}
+
+function lastQuestion() {
+  for(var i=S.hist.length-1; i>=0; i--) {
+    if(TREE[S.hist[i]] && TREE[S.hist[i]].type==="question") return S.hist[i];
+  }
+  return null;
+}
+
+function advance(optIdx) {
+  var node = TREE[S.cur];
+  S.hist.push(S.cur);
+
+  if(node.type==="question" && optIdx !== undefined) {
+    S.ans[node.id] = node.opts[optIdx];
+    addSig(node.sigs[optIdx]);
+  }
+  if(node.type==="reflection" && node.next) {
+    S.cur = node.next;
+    S.step++;
+    render(); return;
+  }
+
+  var next = null;
+  if(node.type==="bridge") {
+    next = node.to;
+  } else {
+    next = nextChild(node.id);
+  }
+
+  if(next && TREE[next] && TREE[next].type==="decision") {
+    S.hist.push(next);
+    next = resolveDecision(TREE[next]);
+  }
+
+  if(next) { S.cur = next; S.step++; }
+  render();
+}
+
+function render() {
+  var node = TREE[S.cur];
+  if(!node) return;
+  var card = document.getElementById("card");
+  if(!card) return;
+
+  // progress
+  document.getElementById("prog").style.width = Math.min(100, Math.round(S.step/S.total*100)) + "%";
+
+  // pips
+  var ax = node.axis || 0;
+  ["p1","p2","p3"].forEach(function(pid, i) {
+    var el = document.getElementById(pid);
+    if(!el) return;
+    el.className = "pip";
+    if(ax === i+1) el.classList.add("active");
+    else if(ax > i+1) el.classList.add("done");
+  });
+
+  // clock
+  var now = new Date();
+  document.getElementById("clock").textContent =
+    String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
+
+  // rebuild card with no animation flicker
+  card.style.animation = "none";
+  card.innerHTML = "";
+  void card.offsetWidth;
+  card.style.animation = "";
+
+  var html = "";
+
+  if(node.type==="start") {
+    html = '<div class="tag">Evening Reflection</div>'
+      + '<div class="big">' + esc(node.text).replace(/\n/g,"<br>") + '</div>'
+      + '<button class="btn" onclick="advance()">Begin</button>';
+  }
+  else if(node.type==="end") {
+    html = '<div class="tag">Session Complete</div>'
+      + '<div class="big-dim">' + esc(node.text).replace(/\n/g,"<br>") + '</div>'
+      + '<button class="btn" onclick="location.reload()">Start again</button>';
+  }
+  else if(node.type==="question") {
+    var ltrs = ["A","B","C","D","E"];
+    var opts = node.opts.map(function(o,i) {
+      return '<button class="opt" onclick="pick('+i+')">'
+        + '<span class="ltr">'+ltrs[i]+'</span>' + esc(o)
+        + '</button>';
+    }).join("");
+    html = '<div class="badge">Question &middot; Axis ' + (node.axis||"?") + '</div>'
+      + '<div class="qtext">' + interp(esc(node.text)) + '</div>'
+      + '<div class="opts">' + opts + '</div>';
+  }
+  else if(node.type==="reflection") {
+    html = '<div class="badge">Reflection &middot; Axis ' + (node.axis||"?") + '</div>'
+      + '<div class="rtext">' + esc(node.text).replace(/\n/g,"<br>") + '</div>'
+      + '<button class="btn" onclick="advance()">Continue</button>';
+  }
+  else if(node.type==="bridge") {
+    html = '<div class="badge">&mdash;</div>'
+      + '<div class="qtext" style="color:var(--text-dim);font-style:italic;font-size:18px">'
+      + esc(node.text) + '</div>';
+    setTimeout(function(){ advance(); }, 2000);
+  }
+  else if(node.type==="summary") {
+    var t = node.tmpl;
+    var d1 = dom1(), d2 = dom2(), d3 = dom3();
+    var l1 = d1==="internal" ? t.a1.i : t.a1.e;
+    var l2 = d2==="contrib" ? t.a2.c : t.a2.n;
+    var l3 = d3==="other" ? t.a3.a : t.a3.s;
+    var opening = S.ans["A0_OPEN"] || "a day";
+    html = '<div class="badge">Your Reflection</div>'
+      + '<div class="sum-grid">'
+      + '<div class="sum-row"><div class="sum-lbl">On agency</div><div class="sum-val">'+esc(l1)+'</div></div>'
+      + '<div class="sum-row"><div class="sum-lbl">On contribution</div><div class="sum-val">'+esc(l2)+'</div></div>'
+      + '<div class="sum-row"><div class="sum-lbl">On perspective</div><div class="sum-val">'+esc(l3)+'</div></div>'
+      + '</div>'
+      + '<div class="sum-close">You called today <em>' + esc(opening) + '</em>. There was more in there, and you just found some of it.</div>'
+      + '<button class="btn" onclick="advance()">Close</button>';
+  }
+
+  card.innerHTML = html;
+}
+
+function pick(idx) {
+  document.querySelectorAll(".opt").forEach(function(b,i){
+    b.classList.toggle("sel", i===idx);
+  });
+  setTimeout(function(){ advance(idx); }, 320);
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;");
+}
+
+document.addEventListener("DOMContentLoaded", function(){ render(); });
+</script>
+</body>
+</html>
